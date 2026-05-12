@@ -1,0 +1,713 @@
+{# HTML 报告模板 - Phase 2 (Playwright PDF 导出)
+   使用 Jinja2 渲染，CSS 内联确保 PDF 兼容性
+   字体策略：优先使用系统中文字体，Windows 兼容性优先
+#}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEO 企业体检报告 - {{ company.name }}</title>
+  <style>
+    /* ================================================================
+       全局基础样式
+    ================================================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", "微软雅黑", "PingFang SC", "Hiragino Sans GB", serif;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #1a1a1a;
+      background: #fff;
+    }
+
+    /* ================================================================
+       打印/PDF 特定样式
+    ================================================================ */
+    @media print {
+      @page {
+        size: A4;
+        margin: 18mm 15mm 18mm 18mm;
+      }
+
+      h1, h2, h3 {
+        page-break-after: avoid;
+      }
+
+      .section {
+        page-break-inside: avoid;
+      }
+
+      /* 打印时隐藏浏览器特有元素 */
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    /* ================================================================
+       页面容器
+    ================================================================ */
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 32px;
+    }
+
+    /* ================================================================
+       封面 / 页眉
+    ================================================================ */
+    .cover {
+      border-bottom: 3px solid #1a56a0;
+      padding-bottom: 28px;
+      margin-bottom: 32px;
+    }
+
+    .cover .badge {
+      display: inline-block;
+      background: #1a56a0;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 3px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .cover h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0d2b5e;
+      margin-bottom: 18px;
+      line-height: 1.3;
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .cover-meta .item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cover-meta .label {
+      color: #888;
+      font-size: 12px;
+    }
+
+    .cover-meta .value {
+      color: #1a1a1a;
+      font-weight: 500;
+    }
+
+    /* ================================================================
+       分割线
+    ================================================================ */
+    .divider {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 28px 0;
+    }
+
+    /* ================================================================
+       区块通用
+    ================================================================ */
+    .section {
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0d2b5e;
+      border-left: 4px solid #1a56a0;
+      padding-left: 12px;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 12px;
+      padding-left: 16px;
+    }
+
+    /* ================================================================
+       信息卡片
+    ================================================================ */
+    .info-card {
+      background: #f8f9fc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.8;
+    }
+
+    /* ================================================================
+       关键词矩阵
+    ================================================================ */
+    .kw-group {
+      margin-bottom: 20px;
+    }
+
+    .kw-group-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a56a0;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kw-group-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 14px;
+      background: #1a56a0;
+      border-radius: 2px;
+    }
+
+    /* ================================================================
+       表格
+    ================================================================ */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    thead th {
+      background: #0d2b5e;
+      color: #fff;
+      padding: 9px 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8f9fc;
+    }
+
+    tbody tr:hover {
+      background: #eef2ff;
+    }
+
+    td.center {
+      text-align: center;
+    }
+
+    td.right {
+      text-align: right;
+    }
+
+    /* 分数单元格 */
+    .score-cell {
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .score-high {
+      color: #15803d;
+    }
+
+    .score-mid {
+      color: #b45309;
+    }
+
+    .score-low {
+      color: #dc2626;
+    }
+
+    /* ================================================================
+       排名标签
+    ================================================================ */
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .rank-1 { background: #b45309; }
+    .rank-2 { background: #6b7280; }
+    .rank-3 { background: #92400e; }
+    .rank-default { background: #1a56a0; }
+
+    /* ================================================================
+       雷达图说明
+    ================================================================ */
+    .dimension-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .dim-item {
+      background: #f8f9fc;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+
+    .dim-item .dim-name {
+      color: #666;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .dim-item .dim-desc {
+      color: #333;
+      font-weight: 500;
+    }
+
+    /* ================================================================
+       引擎详细卡片
+    ================================================================ */
+    .engine-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .engine-card-header {
+      background: #0d2b5e;
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .engine-card-header .total-score {
+      background: rgba(255,255,255,0.15);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .engine-card-body {
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dim-score-item {
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 4px;
+      background: #f8f9fc;
+    }
+
+    .dim-score-item .dim-label {
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 3px;
+    }
+
+    .dim-score-item .dim-value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* ================================================================
+       分析总结
+    ================================================================ */
+    .summary-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 100%);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #1a56a0;
+      border-radius: 0 6px 6px 0;
+      padding: 16px 20px;
+      font-size: 14px;
+      line-height: 1.9;
+      color: #1e3a5f;
+    }
+
+    .summary-box p {
+      margin-bottom: 8px;
+    }
+
+    .summary-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ================================================================
+       页脚
+    ================================================================ */
+    .footer {
+      border-top: 2px solid #e2e8f0;
+      padding-top: 16px;
+      margin-top: 40px;
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .footer .phase-tag {
+      display: inline-block;
+      background: #f3f4f6;
+      color: #6b7280;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 10px;
+      margin-bottom: 4px;
+    }
+
+    /* ================================================================
+       曝光度指示条
+    ================================================================ */
+    .score-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .score-bar-track {
+      flex: 1;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+
+    .score-bar-fill.high { background: #22c55e; }
+    .score-bar-fill.mid  { background: #f59e0b; }
+    .score-bar-fill.low  { background: #ef4444; }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ================================================================
+       封面 / 页眉
+  ================================================================ -->
+  <div class="cover">
+    <div class="badge">GEO 企业体检报告</div>
+    <h1>{{ company.name }}</h1>
+    <div class="cover-meta">
+      <div class="item">
+        <span class="label">检测日期</span>
+        <span class="value">{{ generated_at }}</span>
+      </div>
+      <div class="item">
+        <span class="label">数据来源</span>
+        <span class="value">{% if mode == "real" %}真实 Playwright 搜索{% else %}模拟数据（仅供演示验证）{% endif %}</span>
+      </div>
+      <div class="item">
+        <span class="label">引擎覆盖</span>
+        <span class="value">{{ engine_scores|length }} 个 AI 搜索引擎</span>
+      </div>
+      <div class="item">
+        <span class="label">关键词数量</span>
+        <span class="value">{{ keywords.all_keywords|length }} 个</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================================================================
+       企业经营范围
+  ================================================================ -->
+  {% if company.business_scope %}
+  <div class="section">
+    <h2 class="section-title">企业经营范围</h2>
+    <div class="info-card">{{ company.business_scope }}</div>
+  </div>
+  <hr class="divider">
+  {% endif %}
+
+  <!-- ================================================================
+       搜索关键词矩阵
+  ================================================================ -->
+  <div class="section">
+    <h2 class="section-title">搜索关键词矩阵</h2>
+    <div class="section-subtitle">
+      从三个搜索意图维度设计关键词，模拟潜在客户在 AI 搜索引擎中的真实搜索行为
+    </div>
+
+    {% if keywords.strong_purpose %}
+    <div class="kw-group">
+      <div class="kw-group-title">强目的性搜索</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:60px">序号</th>
+            <th>关键词</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for kw in keywords.strong_purpose %}
+          <tr>
+            <td class="center">{{ loop.index }}</td>
+            <td>{{ kw.keyword }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if keywords.weak_fuzzy %}
+    <div class="kw-group">
+      <div class="kw-group-title">弱需求 + 模糊匹配</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:60px">序号</th>
+            <th>关键词</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for kw in keywords.weak_fuzzy %}
+          <tr>
+            <td class="center">{{ loop.index }}</td>
+            <td>{{ kw.keyword }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if keywords.professional %}
+    <div class="kw-group">
+      <div class="kw-group-title">专业领域搜索</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:60px">序号</th>
+            <th>关键词</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for kw in keywords.professional %}
+          <tr>
+            <td class="center">{{ loop.index }}</td>
+            <td>{{ kw.keyword }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================================================================
+       AI 搜索引擎曝光评分
+  ================================================================ -->
+  <div class="section">
+    <h2 class="section-title">AI 搜索引擎曝光评分</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:50px">排名</th>
+          <th>搜索引擎</th>
+          <th style="width:70px" class="center">总分</th>
+          <th>曝光度</th>
+          <th>提及质量</th>
+          <th>排名位置</th>
+          <th>场景覆盖</th>
+          <th>竞品对比</th>
+          <th>引用来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for score in sorted_scores %}
+        <tr>
+          <td class="center">
+            {% if loop.index == 1 %}<span class="rank-badge rank-1">{{ loop.index }}</span>
+            {% elif loop.index == 2 %}<span class="rank-badge rank-2">{{ loop.index }}</span>
+            {% elif loop.index == 3 %}<span class="rank-badge rank-3">{{ loop.index }}</span>
+            {% else %}<span class="rank-badge rank-default">{{ loop.index }}</span>
+            {% endif %}
+          </td>
+          <td><strong>{{ score.engine }}</strong></td>
+          <td class="score-cell">
+            {% if score.dimensions.total >= 70 %}<span class="score-high">{{ score.dimensions.total }}</span>
+            {% elif score.dimensions.total >= 40 %}<span class="score-mid">{{ score.dimensions.total }}</span>
+            {% else %}<span class="score-low">{{ score.dimensions.total }}</span>
+            {% endif %}
+          </td>
+          <td class="score-cell">
+            {% if score.dimensions.exposure >= 70 %}<span class="score-high">{{ score.dimensions.exposure }}</span>
+            {% elif score.dimensions.exposure >= 40 %}<span class="score-mid">{{ score.dimensions.exposure }}</span>
+            {% else %}<span class="score-low">{{ score.dimensions.exposure }}</span>
+            {% endif %}
+          </td>
+          <td class="score-cell">{{ score.dimensions.quality }}</td>
+          <td class="score-cell">{{ score.dimensions.ranking }}</td>
+          <td class="score-cell">{{ score.dimensions.coverage }}</td>
+          <td class="score-cell">{{ score.dimensions.competition }}</td>
+          <td class="score-cell">{{ score.dimensions.citation }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="dimension-grid" style="margin-top:16px">
+      <div class="dim-item">
+        <div class="dim-name">曝光度</div>
+        <div class="dim-desc">权重 25% · 是否被提及及提及深度</div>
+      </div>
+      <div class="dim-item">
+        <div class="dim-name">提及质量</div>
+        <div class="dim-desc">权重 20% · AI 描述的准确性</div>
+      </div>
+      <div class="dim-item">
+        <div class="dim-name">排名位置</div>
+        <div class="dim-desc">权重 20% · 首次提及位置</div>
+      </div>
+      <div class="dim-item">
+        <div class="dim-name">场景覆盖</div>
+        <div class="dim-desc">权重 15% · 各意图类型覆盖范围</div>
+      </div>
+      <div class="dim-item">
+        <div class="dim-name">竞品对比</div>
+        <div class="dim-desc">权重 10% · 相对竞品是否占优</div>
+      </div>
+      <div class="dim-item">
+        <div class="dim-name">引用来源</div>
+        <div class="dim-desc">权重 10% · 是否引用权威平台</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================================================================
+       各引擎详细评分
+  ================================================================ -->
+  <div class="section">
+    <h2 class="section-title">各引擎详细评分</h2>
+
+    {% for score in engine_scores %}
+    <div class="engine-card">
+      <div class="engine-card-header">
+        <span>{{ score.engine }}</span>
+        <span class="total-score">总分 {{ score.dimensions.total }}</span>
+      </div>
+      <div class="engine-card-body">
+        <div class="dim-score-item">
+          <div class="dim-label">曝光度</div>
+          <div class="dim-value" style="color:
+            {% if score.dimensions.exposure >= 70 %}#15803d
+            {% elif score.dimensions.exposure >= 40 %}#b45309
+            {% else %}#dc2626{% endif %}">
+            {{ score.dimensions.exposure }}
+          </div>
+        </div>
+        <div class="dim-score-item">
+          <div class="dim-label">提及质量</div>
+          <div class="dim-value" style="color:
+            {% if score.dimensions.quality >= 70 %}#15803d
+            {% elif score.dimensions.quality >= 40 %}#b45309
+            {% else %}#dc2626{% endif %}">
+            {{ score.dimensions.quality }}
+          </div>
+        </div>
+        <div class="dim-score-item">
+          <div class="dim-label">排名位置</div>
+          <div class="dim-value" style="color:
+            {% if score.dimensions.ranking >= 70 %}#15803d
+            {% elif score.dimensions.ranking >= 40 %}#b45309
+            {% else %}#dc2626{% endif %}">
+            {{ score.dimensions.ranking }}
+          </div>
+        </div>
+        <div class="dim-score-item">
+          <div class="dim-label">场景覆盖</div>
+          <div class="dim-value">{{ score.dimensions.coverage }}</div>
+        </div>
+        <div class="dim-score-item">
+          <div class="dim-label">竞品对比</div>
+          <div class="dim-value">{{ score.dimensions.competition }}</div>
+        </div>
+        <div class="dim-score-item">
+          <div class="dim-label">引用来源</div>
+          <div class="dim-value">{{ score.dimensions.citation }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================================================================
+       分析总结
+  ================================================================ -->
+  <div class="section">
+    <h2 class="section-title">分析总结</h2>
+    <div class="summary-box">
+      {{ summary }}
+    </div>
+  </div>
+
+  <!-- ================================================================
+       页脚
+  ================================================================ -->
+  <div class="footer">
+    <div class="phase-tag">GEO 企业体检工作流</div>
+    <div>
+      本报告由 GEO 企业体检工作流自动生成 · 数据基于 AI 搜索引擎的搜索结果分析
+    </div>
+    <div style="margin-top:4px">
+      {% if mode == "real" %}数据来源：Playwright 浏览器自动化获取的真实 AI 搜索引擎数据，报告支持 Markdown + PDF 双格式输出
+      {% else %}本报告使用模拟数据，仅供工作流验证，不代表真实搜索结果
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

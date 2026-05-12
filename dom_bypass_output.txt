@@ -1,0 +1,56 @@
+
+============================================================
+[yiyan] 文心一言: https://yiyan.baidu.com
+  [FOUND] '立即体验' button, clicking...
+  [OK] after click screenshot saved
+
+  [STATE AFTER CLICKS]
+  Title: 文心一言
+  URL: https://yiyan.baidu.com/
+    INPUT <DIV> ph='' cls='editable__T7WAW4uW' w=760 h=60 bg=rgba(0, 0, 0, 0) pad=0px fs=16px
+    INPUT <DIV> ph='' cls='editable__T7WAW4uW' w=760 h=60 bg=rgba(0, 0, 0, 0) pad=0px fs=16px
+    CONTAINER <DIV> cls='chatViewer__rQkFFejd' 1140x900 text='登录文生图能力全新升级ERNIE-Image Turbo重磅接入指令理解更强，生'
+    CONTAINER <DIV> cls='chatViewer__rQkFFejd' 1140x900 text='登录文生图能力全新升级ERNIE-Image Turbo重磅接入指令理解更强，生'
+    CONTAINER <DIV> cls='content__D3k1PLb9' 238x171 text='ERNIE-Image Turbo重磅接入指令理解更强，生图文字更准'
+    CONTAINER <DIV> cls='tang-content' 800x442 text='扫码登录扫描成功请在手机端确认登录网络连接失败点击刷新操作频繁请稍候再试二维码已'
+    SEND BTN: text='' cls='send__slzHSuja' aria='' type=
+    SEND BTN: text='' cls='sendInner__xGu8iz1q sendBtnLottie__uVPt5vb_' aria='' type=
+
+============================================================
+[qianwen] 千问: https://www.qianwen.com/?ch=tongyi_redirect
+
+  [STATE AFTER CLICKS]
+  Title: 千问-阿里 AI 助手
+  URL: https://www.qianwen.com/?ch=tongyi_redirect
+    INPUT <DIV> ph='' cls='relative min-h-[24px] w-full whitespace-pre-wrap break-words text-left [&::-webk' w=734 h=49 bg=rgba(0, 0, 0, 0) pad=0px 8px fs=16px
+    INPUT <DIV> ph='' cls='relative min-h-[24px] w-full whitespace-pre-wrap break-words text-left [&::-webk' w=734 h=49 bg=rgba(0, 0, 0, 0) pad=0px 8px fs=16px
+    SEND BTN: text='' cls='inline-flex size-8 shrink-0 items-center justify-c' aria='发送消息' type=button
+
+============================================================
+[xinghuo] 讯飞星火: https://xinghuo.xfyun.cn/ai
+
+  [STATE AFTER CLICKS]
+  Title: 讯飞星火-懂我的AI助手
+  URL: https://xinghuo.xfyun.cn/ai
+    CONTAINER <SECTION> cls='hm-content-v2' 1400x539 text='首页SparkDesk星火API星火应用语音大模型星辰MaaS星辰Agent登录'
+    CONTAINER <DIV> cls='hm-content__title' 1400x88 text=''
+    CONTAINER <DIV> cls='hm-content__text' 1400x55 text='一_'
+
+============================================================
+[quark] 夸克: https://quark.cn
+
+  [STATE AFTER CLICKS]
+  Title: 夸克_AI旗舰应用官网
+  URL: https://www.quark.cn/
+    CONTAINER <DIV> cls='user-evaluate-item-content' 544x190 text='@冰淇淋的夏天——设计师“夸克PC版同样保持了移动端极简的设计风格，界面干净利落'
+    CONTAINER <DIV> cls='content-view' 405x159 text='@冰淇淋的夏天——设计师“夸克PC版同样保持了移动端极简的设计风格，界面干净利落'
+    CONTAINER <DIV> cls='content-text' 405x52 text='“夸克PC版同样保持了移动端极简的设计风格，界面干净利落，整个使用过程超级清爽！'
+
+============================================================
+[nami] 纳米AI: https://platform.sensetime.com
+  ERROR: Page.goto: net::ERR_NAME_NOT_RESOLVED at https://platform.sensetime.com/
+Call log:
+  - navigating to "https://platform.sensetime.com/", waiting until "domcontentloaded"
+
+
+Done.

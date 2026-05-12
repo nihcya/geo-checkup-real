@@ -1,0 +1,101 @@
+{# section:header #}
+# GEO 企业体检报告
+
+> **企业名称**：{{ company.name }}
+> **检测日期**：{{ generated_at }}
+> **数据来源**：{% if mode == "real" %}真实 Playwright 搜索{% else %}模拟数据（仅供演示验证）{% endif %}
+
+---
+
+{# section:business_scope #}
+## 企业经营范围
+
+{{ company.business_scope }}
+
+---
+
+{# section:keywords #}
+## 搜索关键词矩阵
+
+本次体检从三个搜索意图维度设计关键词，模拟潜在客户在 AI 搜索引擎中的真实搜索行为。
+
+### 强目的性搜索
+
+| 序号 | 关键词 |
+|:----:|--------|
+{% for kw in keywords.strong_purpose %}
+| {{ loop.index }} | {{ kw.keyword }} |
+{% endfor %}
+
+### 弱需求 + 模糊匹配
+
+| 序号 | 关键词 |
+|:----:|--------|
+{% for kw in keywords.weak_fuzzy %}
+| {{ loop.index }} | {{ kw.keyword }} |
+{% endfor %}
+
+### 专业领域搜索
+
+| 序号 | 关键词 |
+|:----:|--------|
+{% for kw in keywords.professional %}
+| {{ loop.index }} | {{ kw.keyword }} |
+{% endfor %}
+
+---
+
+{# section:engine_scores #}
+## AI 搜索引擎曝光评分
+
+### 总分排名
+
+| 排名 | 搜索引擎 | 总分 | 曝光度 | 提及质量 | 排名位置 | 场景覆盖 | 竞品对比 | 引用来源 |
+|:----:|:--------:|:----:|:------:|:--------:|:--------:|:--------:|:--------:|:--------:|
+{% for score in sorted_scores %}
+| {{ loop.index }} | {{ score.engine }} | **{{ score.dimensions.total }}** | {{ score.dimensions.exposure }} | {{ score.dimensions.quality }} | {{ score.dimensions.ranking }} | {{ score.dimensions.coverage }} | {{ score.dimensions.competition }} | {{ score.dimensions.citation }} |
+{% endfor %}
+
+### 评分说明
+
+- **曝光度** (权重25%)：企业是否被 AI 提及，提及的次数和深度
+- **提及质量** (权重20%)：AI 对企业描述的准确性和详细程度
+- **排名位置** (权重20%)：企业信息在 AI 回答中的排列位置
+- **场景覆盖** (权重15%)：在不同搜索意图场景中被提及的范围
+- **竞品对比** (权重10%)：目标企业相比同时提及的竞品是否占优
+- **引用来源** (权重10%)：AI 是否引用了企业官网或权威平台
+
+---
+
+{# section:detail_scores #}
+## 各引擎详细评分
+
+{% for score in engine_scores %}
+### {{ score.engine }}
+
+| 维度 | 分数 |
+|:----:|:----:|
+| 曝光度 | {{ score.dimensions.exposure }} |
+| 提及质量 | {{ score.dimensions.quality }} |
+| 排名位置 | {{ score.dimensions.ranking }} |
+| 场景覆盖 | {{ score.dimensions.coverage }} |
+| 竞品对比 | {{ score.dimensions.competition }} |
+| 引用来源 | {{ score.dimensions.citation }} |
+| **总分** | **{{ score.dimensions.total }}** |
+
+{% endfor %}
+
+---
+
+{# section:summary #}
+## 分析总结
+
+{{ summary }}
+
+---
+
+{# section:footer #}
+*本报告由 GEO 企业体检工作流自动生成，数据基于 AI 搜索引擎的搜索结果分析。*
+{% if mode == "real" %}*数据来源：Playwright 浏览器自动化获取的真实 AI 搜索引擎数据。*
+{% else %}*本报告使用模拟数据，仅供工作流验证，不代表真实搜索结果。*
+{% endif %}

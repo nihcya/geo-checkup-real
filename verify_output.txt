@@ -1,0 +1,56 @@
+Testing qianwen engine with Playwright...
+Opening qianwen...
+URL: https://www.qianwen.com/?ch=tongyi_redirect
+Title: 千问-阿里 AI 助手
+
+Looking for contenteditable input...
+FOUND: [contenteditable='true'][role='textbox']
+Text filled.
+
+Looking for send button...
+FOUND: [aria-label='发送消息']
+Clicked send. Waiting 10s for response...
+
+RESPONSE (first 600 chars):
+新建对话
+我的空间
+智能体
+最近对话
+可口可乐公司的主营业务是什么？
+
+登录可同步历史对话，解锁更多功能
+
+登录
+新建对话
+我的空间
+智能体
+最近对话
+
+登录可同步历史对话，解锁更多功能
+
+登录
+Qwen3.5-千问
+可口可乐公司的主营业务是什么？
+可口可乐公司的主营业务是饮料产品的制造、营销和销售。作为全球最大的饮料公司，它的业务版图非常庞大，主要可以概括为以下几个核心方面：
+1. 核心产品矩阵（全品类饮料）
+虽然名字里有“可乐”，但可口可乐公司旗下拥有超过 500 个品牌，涵盖了几千种饮品。主要包括：
+碳酸饮料： 这是其最核心的业务，包括可口可乐、雪碧、芬达、健怡可乐等。
+水、运动饮料和咖啡： 包括冰露、Smartwater、Powerade（运动饮料）以及 Costa 咖啡（收购品牌）等。
+果汁、乳制品和植物基饮料： 包括美汁源（Minute Maid）、纯果乐（部分市场）以及各种植物蛋白饮料。
+茶饮料： 包括各种即饮茶品牌（如原叶茶、淳茶舍等）。
+2. 独特的商业模式：浓缩液与装瓶
+可口可乐公司的运营体系非常独特，通常被称为“可口可乐系统”：
+可口可乐公司（总部）： 主要负责生产饮料浓缩液（原浆）、研发新口味、制定全球市场营销策略以及品牌管理。它将这些浓缩液出售给全球的合作伙伴。
+装瓶合作伙伴： 全球各地
+
+﻿
+
+向千问提问
+
+任务助理
+思考
+研究
+HappyHorse
+内
+
+Done.

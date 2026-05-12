@@ -1,0 +1,38 @@
+[
+  {
+    "id": "quark",
+    "name": "夸克AI",
+    "url": "https://quark.cn/l/10002",
+    "status": "ok"
+  },
+  {
+    "id": "yiyan",
+    "name": "文心一言",
+    "url": "https://yiyan.baidu.com",
+    "status": "ok"
+  },
+  {
+    "id": "qianwen",
+    "name": "千问",
+    "url": "https://tongyi.com",
+    "status": "ok"
+  },
+  {
+    "id": "xinghuo",
+    "name": "讯飞星火",
+    "url": "https://xinghuo.xfyun.cn",
+    "status": "ok"
+  },
+  {
+    "id": "baidu_ai",
+    "name": "百度AI",
+    "url": "https://www.baidu.com/s?wd=%E5%8F%AF%E5%8F%AF%E4%B9%90%E4%B9%90&ai=1",
+    "status": "ok"
+  },
+  {
+    "id": "douyin",
+    "name": "抖音",
+    "url": "https://www.douyin.com",
+    "status": "ok"
+  }
+]
