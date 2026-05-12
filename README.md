@@ -27,7 +27,7 @@ GEO_PLAYWRIGHT_HEADLESS=true              # 浏览器无头模式
 
 ```bash
 # 3. 运行体检
-geo-checkup "宁夏摘星人工智能科技有限公司"
+geo-checkup "公司/企业全称"
 
 # 4. Real 模式（需 Playwright + 浏览器）
 geo-checkup "企业名称" --mode real --engines doubao kimi qianwen
